@@ -1,7 +1,7 @@
 import pytest
 from playwright.sync_api import expect
 
-from framework.pages.signup import SignupPage
+from framework.pages.signup_page import SignupPage
 
 pytestmark = pytest.mark.regression
 

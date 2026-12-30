@@ -1,12 +1,14 @@
 from playwright.sync_api import Page
 
+from framework.locators.signup_locators import SignupLocators
+
 
 class SignupPage:
     def __init__(self, page: Page):
-        self.email = page.get_by_label("Email", exact=True)
-        self.submit = page.get_by_role("button", name="Subscribe")
-        self.status = page.get_by_role("status")
-        self.invalid_email = self.email.and_(page.locator(":invalid"))
+        self.email = SignupLocators.EMAIL.locate(page)
+        self.submit = SignupLocators.SUBMIT.locate(page)
+        self.status = SignupLocators.STATUS.locate(page)
+        self.invalid_email = SignupLocators.INVALID_EMAIL.locate(page)
 
     def subscribe(self, address: str):
         self.email.fill(address)

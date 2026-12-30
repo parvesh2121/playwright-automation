@@ -3,7 +3,7 @@ from unittest.mock import Mock
 import pytest
 from pydantic import ValidationError
 
-from planner import Plan, generate
+from framework.ai.planner import Plan, generate
 
 
 def test_plan_request():
@@ -44,7 +44,7 @@ def test_incomplete_response():
 def test_cli_hides_provider_error(monkeypatch, capsys):
     from openai import APIError
     import httpx2
-    import planner
+    from framework.ai import planner
 
     monkeypatch.setenv("OPENAI_API_KEY", "fake")
     monkeypatch.setattr("sys.argv", ["planner.py", "Signup"])

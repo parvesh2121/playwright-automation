@@ -5,7 +5,12 @@ import pytest
 from playwright.sync_api import Page
 
 from framework.credentials import Credentials
-from framework.pages.signup import SignupPage
+from framework.pages.login_page import LoginPage
+from framework.pages.dashboard_page import DashboardPage
+from framework.pages.product_page import ProductPage
+from framework.pages.cart_page import CartPage
+from framework.pages.checkout_page import CheckoutPage
+from framework.pages.signup_page import SignupPage
 from framework.settings import Settings
 
 
@@ -53,3 +58,28 @@ def login_credentials(settings: Settings) -> Credentials:
         return Credentials.load(settings.environment, os.environ)
     except ValueError as error:
         pytest.fail(str(error), pytrace=False)
+
+
+@pytest.fixture
+def login_page(page: Page) -> LoginPage:
+    return LoginPage(page)
+
+
+@pytest.fixture
+def dashboard_page(page: Page) -> DashboardPage:
+    return DashboardPage(page)
+
+
+@pytest.fixture
+def product_page(page: Page) -> ProductPage:
+    return ProductPage(page)
+
+
+@pytest.fixture
+def cart_page(page: Page) -> CartPage:
+    return CartPage(page)
+
+
+@pytest.fixture
+def checkout_page(page: Page) -> CheckoutPage:
+    return CheckoutPage(page)

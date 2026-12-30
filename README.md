@@ -37,8 +37,8 @@ Supply up to 4,000 characters. Review the assumptions, priorities, steps and exp
 
 | Command | Coverage |
 | --- | --- |
-| `python -m pytest -m smoke` | Critical signup path |
-| `python -m pytest -m regression` | All signup cases including smoke |
+| `python -m pytest -m smoke` | Critical signup, login and checkout flows |
+| `python -m pytest -m regression` | All browser cases including locator checks |
 | `python -m pytest unit` | Planner and settings without a browser |
 | `python -m pytest` | All tests, Chromium by default |
 
@@ -46,17 +46,19 @@ For cross-browser runs install engines with `python -m playwright install chromi
 
 ### Configure a target
 
-Set environment variables in the shell. Local runs default to the bundled signup example. TEST_ENV selects local, qa or staging. Set LOCAL_BASE_URL, QA_BASE_URL or STAGING_BASE_URL for that environment. BASE_URL overrides the selected URL. QA and staging require a URL. ACTION_TIMEOUT_MS defaults to 10000 for page actions. Playwright assertions keep their own timeout.
+Set environment variables in the shell. Local runs default to the bundled signup and shop examples. TEST_ENV selects local, qa or staging. Set LOCAL_BASE_URL, QA_BASE_URL or STAGING_BASE_URL for that environment. BASE_URL overrides the selected URL. QA and staging require a URL. ACTION_TIMEOUT_MS defaults to 10000 for page actions. Playwright assertions keep their own timeout.
 
 ### Add a browser flow
 
-1. Put locators and actions in a page object under `framework/pages/`. Use `signup.py` as an example.
+1. Define elements in `framework/locators/<screen>_locators.py` and bind them in `framework/pages/<screen>_page.py`. Keep interactions in page methods.
 2. Add a function-scoped fixture in `tests/conftest.py` using the isolated `page` fixture. For a real app navigate with `page.goto("/your-route")`. Only the signup fixture loads `tests/data/signup.html`.
 3. Add observable assertions under `tests/ui/`. Mark browser tests with `regression` and critical paths with both `smoke` and `regression`. Use synthetic data and review AI drafts before implementing scenarios.
 
 ### Elements and login credentials
 
-Keep each screen's locators in its page object's constructor and actions in its methods. A future LoginPage belongs in `framework/pages/login.py`. Confirm its locators against the real screen first.
+Each screen has a separate locator file. For example, edit `LoginLocators.LOGIN_BUTTON` in `framework/locators/login_locators.py` to update the button across all login tests. Each Element stores a description, primary Selector and optional review candidates. Supported kinds are role, label, placeholder, test_id, text, id, class, css and xpath. Use raw IDs and class names without prefixes. Only primary selectors drive actions. Run `python -m pytest tests/ui/test_locators.py` to verify candidate identity. Metadata can be exported with `dataclasses.asdict` for AI review.
+
+The shop tests under `tests/ui/shop/` use local HTML and a synthetic account fixture scoped to that folder. They never use real credentials or submit orders externally. Replace demo selectors after inspecting the target application and put live tests outside the demo folder. The planner lives in `framework/ai/planner.py` and the existing CLI still works.
 
 Request the `login_credentials` fixture only in tests that need it. Pass its `.username` and `.password` to the login action. The fixture reads the following shell variables on demand.
 

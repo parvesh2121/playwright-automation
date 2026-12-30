@@ -1,0 +1,60 @@
+<!doctype html>
+<title>Local shop fixture</title>
+<form data-testid="login-form">
+  <label>Username <input id="username" required></label>
+  <label>Password <input id="password" type="password" required></label>
+  <label><input type="checkbox" name="remember"> Remember me</label>
+  <button id="login-btn" class="login-button" type="submit">Login</button>
+  <a href="#recovery">Forgot Password</a>
+  <p role="alert" class="error-message"></p>
+</form>
+<section hidden id="dashboard">
+  <h1 id="welcome">Dashboard</h1>
+  <button id="catalog">Products</button>
+  <button id="logout">Logout</button>
+</section>
+<section hidden id="product">
+  <h1 class="product-name">Notebook</h1>
+  <button id="add">Add to cart</button>
+  <button id="view">View cart</button>
+</section>
+<section hidden id="cart">
+  <p id="item" data-testid="cart-item">Empty cart</p>
+  <button id="remove" disabled>Remove</button>
+  <button id="checkout" disabled>Checkout</button>
+</section>
+<section hidden id="payment">
+  <label>Shipping address <input id="address" placeholder="Street address"></label>
+  <button id="place">Place order</button>
+  <output id="receipt"></output>
+</section>
+<script>
+const find = id => document.getElementById(id);
+const form = document.querySelector('form');
+function show(target) {
+  document.querySelectorAll('form,section').forEach(el => el.hidden = el !== target);
+}
+form.onsubmit = event => {
+  event.preventDefault();
+  if (find('username').value !== 'demo' || find('password').value !== 'sample') {
+    form.querySelector('[role=alert]').textContent = 'Invalid credentials';
+    return;
+  }
+  form.reset();
+  form.querySelector('[role=alert]').textContent = '';
+  show(find('dashboard'));
+};
+find('logout').onclick = () => show(form);
+find('catalog').onclick = () => show(find('product'));
+function setCart(hasItem) {
+  find('item').textContent = hasItem ? 'Notebook' : 'Empty cart';
+  find('remove').disabled = find('checkout').disabled = !hasItem;
+}
+find('add').onclick = () => setCart(true);
+find('view').onclick = () => show(find('cart'));
+find('remove').onclick = () => setCart(false);
+find('checkout').onclick = () => show(find('payment'));
+find('place').onclick = () => {
+  find('receipt').textContent = find('address').value.trim() ? 'Order confirmed' : 'Address required';
+};
+</script>
