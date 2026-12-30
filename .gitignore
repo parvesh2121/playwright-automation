@@ -5,3 +5,7 @@ playwright-report/
 test-plans/
 .env.*
 !.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+report.html

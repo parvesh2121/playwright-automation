@@ -1,53 +1,34 @@
-# AI-drivenPlaywriteTestAutomation
+# playwright-automation
 
-Run `npm test` in this workspace. The three examples in `tests/signup.spec.ts` use an in-memory form and require no external service.
+Python 3.12, pytest and Playwright run the browser suite. The optional OpenAI planner generates structured JSON drafts for human review.
 
-## Fresh setup
+## Setup and test
 
-With Node.js 24 and npm installed, run these commands in the project directory.
+From the repository root on macOS or Linux run
 
 ```sh
-npm ci
-npx playwright install chromium
-npm run typecheck
-npm test
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+python -m pytest
 ```
 
-The configuration falls back to /usr/bin/chromium when the bundled browser is absent.
+On Windows use `py -3.12 -m venv .venv` and activate with `.venv\Scripts\Activate.ps1` in PowerShell.
 
-## Run and debug
+- Run `python -m pytest unit` for offline planner tests.
+- Run `python -m pytest tests --headed` to watch Chromium.
+- Open `report.html` for results. Failed browser tests retain screenshots and traces in `test-results/`. Use `python -m playwright show-trace path/to/trace.zip` to inspect a trace.
+- For application tests set BASE_URL and use `page.goto("/")`. The signup examples load local HTML and never contact your app.
 
-- `npm run test:ui` opens interactive mode.
-- `npm test -- --headed` shows the browser.
-- `npm run report` opens the latest HTML report. Failed tests retain screenshots and traces under test-results/.
-
-## Test your application
-
-Create a new file such as `tests/home.spec.ts`. Replace the example heading with one from your home page.
-
-```ts
-import { test, expect } from '@playwright/test';
-
-test('shows the home page', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
-});
-```
-
-Start your app separately and run `BASE_URL=http://localhost:3000 npm test` with its actual address. BASE_URL applies to relative navigation. The sample form stays local.
-
-## GitHub Actions
-
-Pushes to main, pull requests and manual runs trigger type checking and Chromium tests. Download the HTML report from the workflow run within seven days.
+GitHub Actions tests pushes to main, pull requests and manual runs. Download the playwright-report artifact within seven days.
 
 ## Generate a test plan
 
-After npm ci, set OPENAI_API_KEY through your shell or secret manager. AI_MODEL defaults to gpt-4.1-mini. Only the planning command calls OpenAI. It sends the supplied requirement and may incur API charges. Use synthetic examples without secrets or personal data.
+Set OPENAI_API_KEY through your shell or secret manager. AI_MODEL defaults to gpt-4.1-mini. Only this command sends your requirement to OpenAI and may incur charges. Use synthetic examples without credentials or personal information.
 
 ```sh
-npm run ai:plan -- "A visitor must enter a valid email to subscribe. Empty and malformed addresses must be rejected."
+python planner.py "Require a valid email before accepting a subscription."
 ```
 
-Open the timestamped JSON draft in test-plans/. Check assumptions, priorities, steps and expected outcomes before turning approved scenarios into Playwright tests. Drafts stay out of Git and are never executed. The command accepts up to 4,000 characters and validates up to ten scenarios per response.
-
-Run npm run test:ai for offline planner tests. GitHub Actions runs these alongside the browser suite without API credentials.
+Supply up to 4,000 characters. Review the assumptions, priorities, steps and expected results in test-plans/draft-*.json before writing tests. Pydantic validates up to ten scenarios. Drafts stay out of Git and are never executed.

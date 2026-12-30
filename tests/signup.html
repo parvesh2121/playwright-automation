@@ -1,0 +1,11 @@
+    <form>
+      <label>Email <input type="email" required></label>
+      <button>Subscribe</button>
+    </form>
+    <output></output>
+    <script>
+      document.querySelector('form').onsubmit = event => {
+        event.preventDefault();
+        document.querySelector('output').textContent = 'Subscribed';
+      };
+    </script>
