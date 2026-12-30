@@ -70,6 +70,6 @@ Request the `login_credentials` fixture only in tests that need it. Pass its `.u
 
 Use a dedicated test account. Inject values through your shell or secret manager. No .env file is loaded automatically. For CI, create matching GitHub environment secrets and map them only into a trusted login test job. The current demo workflow needs no secrets. Verify the target URL before entering credentials. Disable tracing and screenshots for sensitive flows with `--tracing off --screenshot off` and avoid logging account values.
 
-## Live Chromium practice
+## Offline practice lab
 
-Run `python -m pytest tests/practice --browser chromium` to check the [Rahul Shetty Academy directory](https://rahulshettyacademy.com/practice). The test switches between Web Automation and API Testing and resets the filters. It requires network access and no credentials. Default discovery and CI use tests/ui and unit only. Explicitly running the entire tests directory includes live tests.
+Open `tests/data/practice.html` directly or run `python -m pytest -m practice --browser chromium`. The category filter test runs with the browser context offline and is included in the default regression suite. Signup and shop tests also use local HTML.

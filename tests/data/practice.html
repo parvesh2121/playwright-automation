@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Practice lab</title>
+<style>
+body {font: 18px system-ui; max-width: 44rem; margin: 8vh auto; padding: 1rem; color: #173348; background: #f5f8fa}
+button, article {background: white; border: 1px solid #cad7df; padding: 1rem; border-radius: .8rem}
+button {font: inherit; cursor: pointer}
+button[aria-pressed=true] {background: #126357; color: white}
+article {margin-top: 1rem}
+h2 {margin: 0 0 .5rem}
+</style>
+<h1>Practice lab</h1>
+<div role="group" aria-label="Filter exercises">
+  <button aria-pressed="true" data-topic="all">All exercises</button>
+  <button aria-pressed="false" data-topic="web">Web</button>
+  <button aria-pressed="false" data-topic="api">API</button>
+</div>
+<article data-category="web"><h2>Checkout form</h2>Verify address validation before submitting an order.</article>
+<article data-category="api"><h2>Inventory response</h2>Check the quantity and item ID in a sample response.</article>
+<script>
+const filters = document.querySelectorAll('button');
+for (const button of filters) {
+  button.onclick = () => {
+    for (const filter of filters) filter.setAttribute('aria-pressed', filter === button);
+    const topic = button.dataset.topic;
+    for (const card of document.querySelectorAll('article')) {
+      card.hidden = topic !== 'all' && card.dataset.category !== topic;
+    }
+  };
+}
+</script>
+</html>

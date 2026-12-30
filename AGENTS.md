@@ -6,3 +6,4 @@
 - Keep secrets, traces, personal data and raw application content out of prompts and commits.
 - Preserve failing assertions and evidence. Propose fixes separately.
 - Run python -m pytest before publishing.
+- Use bundled local practice fixtures until the user selects a new application.
