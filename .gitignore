@@ -9,3 +9,4 @@ test-plans/
 __pycache__/
 .pytest_cache/
 report.html
+practice-report.html

@@ -17,7 +17,7 @@ python -m pytest
 On Windows use `py -3.12 -m venv .venv` and activate with `.venv\Scripts\Activate.ps1` in PowerShell.
 
 - Run `python -m pytest unit` for offline planner tests.
-- Run `python -m pytest tests --headed` to watch Chromium.
+- Run `python -m pytest tests/ui --headed` to watch Chromium.
 - Open `report.html` for results. Failed browser tests retain screenshots and traces in `test-results/`. Use `python -m playwright show-trace path/to/trace.zip` to inspect a trace.
 - For application tests set BASE_URL and use `page.goto("/")`. The signup examples load local HTML and never contact your app.
 
@@ -42,7 +42,7 @@ Supply up to 4,000 characters. Review the assumptions, priorities, steps and exp
 | `python -m pytest unit` | Planner and settings without a browser |
 | `python -m pytest` | All tests, Chromium by default |
 
-For cross-browser runs install engines with `python -m playwright install chromium firefox webkit`, then run `python -m pytest tests --browser chromium --browser firefox --browser webkit`. CI runs each engine separately.
+For cross-browser runs install engines with `python -m playwright install chromium firefox webkit`, then run `python -m pytest tests/ui --browser chromium --browser firefox --browser webkit`. CI currently runs Chromium only.
 
 ### Configure a target
 
@@ -69,3 +69,7 @@ Request the `login_credentials` fixture only in tests that need it. Pass its `.u
 | staging | STAGING_LOGIN_USERNAME | STAGING_LOGIN_PASSWORD |
 
 Use a dedicated test account. Inject values through your shell or secret manager. No .env file is loaded automatically. For CI, create matching GitHub environment secrets and map them only into a trusted login test job. The current demo workflow needs no secrets. Verify the target URL before entering credentials. Disable tracing and screenshots for sensitive flows with `--tracing off --screenshot off` and avoid logging account values.
+
+## Live Chromium practice
+
+Run `python -m pytest tests/practice --browser chromium` to check the [Rahul Shetty Academy directory](https://rahulshettyacademy.com/practice). The test switches between Web Automation and API Testing and resets the filters. It requires network access and no credentials. Default discovery and CI use tests/ui and unit only. Explicitly running the entire tests directory includes live tests.
