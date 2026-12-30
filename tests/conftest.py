@@ -2,6 +2,10 @@ import os
 from pathlib import Path
 
 import pytest
+from playwright.sync_api import Page
+
+from framework.pages.signup import SignupPage
+from framework.settings import Settings
 
 
 @pytest.fixture(scope="session")
@@ -14,7 +18,28 @@ def browser_type_launch_args(browser_type_launch_args, browser_type):
 
 
 @pytest.fixture(scope="session")
-def browser_context_args(browser_context_args):
-    if url := os.getenv("BASE_URL"):
-        return {**browser_context_args, "base_url": url}
+def settings() -> Settings:
+    try:
+        return Settings.load(os.environ)
+    except ValueError as error:
+        raise pytest.UsageError(str(error)) from error
+
+
+@pytest.fixture(scope="session")
+def browser_context_args(browser_context_args, settings):
+    if settings.base_url:
+        return {**browser_context_args, "base_url": settings.base_url}
     return browser_context_args
+
+
+@pytest.fixture
+def page(page: Page, settings: Settings) -> Page:
+    page.set_default_timeout(settings.timeout_ms)
+    return page
+
+
+@pytest.fixture
+def signup(page: Page) -> SignupPage:
+    html = Path(__file__).parent / "data" / "signup.html"
+    page.set_content(html.read_text(encoding="utf-8"))
+    return SignupPage(page)

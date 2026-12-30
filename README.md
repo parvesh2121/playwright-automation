@@ -21,7 +21,7 @@ On Windows use `py -3.12 -m venv .venv` and activate with `.venv\Scripts\Activat
 - Open `report.html` for results. Failed browser tests retain screenshots and traces in `test-results/`. Use `python -m playwright show-trace path/to/trace.zip` to inspect a trace.
 - For application tests set BASE_URL and use `page.goto("/")`. The signup examples load local HTML and never contact your app.
 
-GitHub Actions tests pushes to main, pull requests and manual runs. Download the playwright-report artifact within seven days.
+GitHub Actions tests pushes to main, pull requests and manual runs. Download each playwright-report-<browser> artifact within seven days.
 
 ## Generate a test plan
 
@@ -32,3 +32,24 @@ python planner.py "Require a valid email before accepting a subscription."
 ```
 
 Supply up to 4,000 characters. Review the assumptions, priorities, steps and expected results in test-plans/draft-*.json before writing tests. Pydantic validates up to ten scenarios. Drafts stay out of Git and are never executed.
+
+## Framework guide
+
+| Command | Coverage |
+| --- | --- |
+| `python -m pytest -m smoke` | Critical signup path |
+| `python -m pytest -m regression` | All signup cases including smoke |
+| `python -m pytest unit` | Planner and settings without a browser |
+| `python -m pytest` | All tests, Chromium by default |
+
+For cross-browser runs install engines with `python -m playwright install chromium firefox webkit`, then run `python -m pytest tests --browser chromium --browser firefox --browser webkit`. CI runs each engine separately.
+
+### Configure a target
+
+Set environment variables in the shell. Local runs default to the bundled signup example. TEST_ENV selects local, qa or staging. Set LOCAL_BASE_URL, QA_BASE_URL or STAGING_BASE_URL for that environment. BASE_URL overrides the selected URL. QA and staging require a URL. ACTION_TIMEOUT_MS defaults to 10000 for page actions. Playwright assertions keep their own timeout.
+
+### Add a browser flow
+
+1. Put locators and actions in a page object under `framework/pages/`. Use `signup.py` as an example.
+2. Add a function-scoped fixture in `tests/conftest.py` using the isolated `page` fixture. For a real app navigate with `page.goto("/your-route")`. Only the signup fixture loads `tests/data/signup.html`.
+3. Add observable assertions under `tests/ui/`. Mark browser tests with `regression` and critical paths with both `smoke` and `regression`. Use synthetic data and review AI drafts before implementing scenarios.
