@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Page
 
+from framework.credentials import Credentials
 from framework.pages.signup import SignupPage
 from framework.settings import Settings
 
@@ -43,3 +44,12 @@ def signup(page: Page) -> SignupPage:
     html = Path(__file__).parent / "data" / "signup.html"
     page.set_content(html.read_text(encoding="utf-8"))
     return SignupPage(page)
+
+
+@pytest.fixture
+def login_credentials(settings: Settings) -> Credentials:
+    """Load only when a test explicitly requests a test account."""
+    try:
+        return Credentials.load(settings.environment, os.environ)
+    except ValueError as error:
+        pytest.fail(str(error), pytrace=False)

@@ -53,3 +53,17 @@ Set environment variables in the shell. Local runs default to the bundled signup
 1. Put locators and actions in a page object under `framework/pages/`. Use `signup.py` as an example.
 2. Add a function-scoped fixture in `tests/conftest.py` using the isolated `page` fixture. For a real app navigate with `page.goto("/your-route")`. Only the signup fixture loads `tests/data/signup.html`.
 3. Add observable assertions under `tests/ui/`. Mark browser tests with `regression` and critical paths with both `smoke` and `regression`. Use synthetic data and review AI drafts before implementing scenarios.
+
+### Elements and login credentials
+
+Keep each screen's locators in its page object's constructor and actions in its methods. A future LoginPage belongs in `framework/pages/login.py`. Confirm its locators against the real screen first.
+
+Request the `login_credentials` fixture only in tests that need it. Pass its `.username` and `.password` to the login action. The fixture reads the following shell variables on demand.
+
+| TEST_ENV | Username | Password |
+| --- | --- | --- |
+| local | LOCAL_LOGIN_USERNAME | LOCAL_LOGIN_PASSWORD |
+| qa | QA_LOGIN_USERNAME | QA_LOGIN_PASSWORD |
+| staging | STAGING_LOGIN_USERNAME | STAGING_LOGIN_PASSWORD |
+
+Use a dedicated test account. Inject values through your shell or secret manager. No .env file is loaded automatically. For CI, create matching GitHub environment secrets and map them only into a trusted login test job. The current demo workflow needs no secrets. Verify the target URL before entering credentials. Disable tracing and screenshots for sensitive flows with `--tracing off --screenshot off` and avoid logging account values.
