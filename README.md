@@ -1,4 +1,4 @@
-# Playwright automation
+# AI-drivenPlaywriteTestAutomation
 
 Run `npm test` in this workspace. The three examples in `tests/signup.spec.ts` use an in-memory form and require no external service.
 
@@ -39,3 +39,15 @@ Start your app separately and run `BASE_URL=http://localhost:3000 npm test` with
 ## GitHub Actions
 
 Pushes to main, pull requests and manual runs trigger type checking and Chromium tests. Download the HTML report from the workflow run within seven days.
+
+## Generate a test plan
+
+After npm ci, set OPENAI_API_KEY through your shell or secret manager. AI_MODEL defaults to gpt-4.1-mini. Only the planning command calls OpenAI. It sends the supplied requirement and may incur API charges. Use synthetic examples without secrets or personal data.
+
+```sh
+npm run ai:plan -- "A visitor must enter a valid email to subscribe. Empty and malformed addresses must be rejected."
+```
+
+Open the timestamped JSON draft in test-plans/. Check assumptions, priorities, steps and expected outcomes before turning approved scenarios into Playwright tests. Drafts stay out of Git and are never executed. The command accepts up to 4,000 characters and validates up to ten scenarios per response.
+
+Run npm run test:ai for offline planner tests. GitHub Actions runs these alongside the browser suite without API credentials.
